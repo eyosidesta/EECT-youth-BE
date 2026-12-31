@@ -13,9 +13,6 @@ export const DINNER_FORM = [
 
 export const RETREAT_FORM = [
   f("Full name", "text"), f("Email", "email"), f("Phone", "phone"), f("Age", "number"),
-  f("Group", "radio", true, ["Youth (13–18)", "Young Adults (18–30)"]),
-  f("Parent / guardian name (if under 18)", "text", false),
-  f("Parent / guardian phone (if under 18)", "phone", false),
   f("Emergency contact (name & phone)", "text"),
   f("T-shirt size", "select", true, ["XS", "S", "M", "L", "XL", "XXL"]),
   f("Allergies or medical needs", "textarea", false),

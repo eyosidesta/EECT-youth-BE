@@ -15,6 +15,13 @@
       "when": 1798604581132,
       "tag": "0001_leader_logins",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798680453228,
+      "tag": "0002_weekly_end_time_and_messages",
+      "breakpoints": true
     }
   ]
 }

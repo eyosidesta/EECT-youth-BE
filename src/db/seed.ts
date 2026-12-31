@@ -16,9 +16,9 @@ try {
   } else {
     await db.insert(events).values([
       {
-        title: "Amharic Fellowship Service", description: "Our monthly service in Amharic: prayer, worship and the Word.",
+        title: "Prayer & Worship Night", description: "An evening of prayer, worship and the Word.",
         starts_at: new Date("2027-01-09T17:00-05:00"), ends_at: new Date("2027-01-09T19:00-05:00"),
-        location: "Main Sanctuary", audience: "ya", published: true,
+        location: "Main Sanctuary", published: true,
       },
       {
         title: "Youth Dinner Night", description: "An evening of Ethiopian food, worship and games. Bring a friend!",

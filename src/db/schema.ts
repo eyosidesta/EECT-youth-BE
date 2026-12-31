@@ -66,7 +66,8 @@ export const settings = pgTable(
     weekly_enabled: boolean().notNull().default(true),
     weekly_title: text().notNull().default("Saturday Youth Program"),
     weekly_day: integer().notNull().default(6),
-    weekly_time: text().notNull().default("16:00"),
+    weekly_time: text().notNull().default("18:30"),
+    weekly_end_time: text().notNull().default("21:00"),
     weekly_location: text().notNull().default("Youth Room"),
   },
   (t) => [
@@ -152,3 +153,18 @@ export const activity = pgTable(
   },
   (t) => [index("activity_created_at_idx").on(t.created_at)],
 );
+
+export const MESSAGE_TOPICS = ["visit", "team", "bible", "prayer", "christ", "other"] as const;
+
+/** Sent from the Connect page. */
+export const messages = pgTable("messages", {
+  id: id(),
+  name: text().notNull(),
+  email: text().notNull(),
+  phone: text().notNull().default(""),
+  topic: text({ enum: MESSAGE_TOPICS }).notNull(),
+  team: text().notNull().default(""),
+  message: text().notNull().default(""),
+  done: boolean().notNull().default(false),
+  created_at: createdAt(),
+});

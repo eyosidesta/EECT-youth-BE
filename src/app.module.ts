@@ -8,6 +8,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { DbModule } from "./db/db.module.js";
 import { EventsModule } from "./events/events.module.js";
 import { HealthController } from "./health.controller.js";
+import { MessagesModule } from "./messages/messages.module.js";
 import { RetreatsModule } from "./retreats/retreats.module.js";
 import { SettingsModule } from "./settings/settings.module.js";
 import { TeamModule } from "./team/team.module.js";
@@ -22,6 +23,7 @@ import { TeamModule } from "./team/team.module.js";
     TeamModule,
     EventsModule,
     RetreatsModule,
+    MessagesModule,
     SettingsModule,
   ],
   controllers: [HealthController],

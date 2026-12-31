@@ -49,7 +49,7 @@ const EVENT = {
   registration_enabled: true, registration_deadline: null, capacity: null, form_fields: [{ id: "name", label: "Full name", type: "text", required: true, options: [] }],
 };
 const RETREAT = { title: "Summer", year: 2026, theme: "", verse: "", dates: "", location: "", attendees: null, summary: "", highlights: [], guests: [], testimonies: [], photos: [], videos: [], published: false };
-const WEEKLY = { weekly_enabled: true, weekly_title: "Saturday", weekly_day: 6, weekly_time: "17:00", weekly_location: "Hall" };
+const WEEKLY = { weekly_enabled: true, weekly_title: "Saturday", weekly_day: 6, weekly_time: "17:00", weekly_end_time: "19:00", weekly_location: "Hall" };
 
 test("signs in with a protected cookie, and signs out", async () => {
   const res = await login(" ADMIN@example.com ");
@@ -108,6 +108,9 @@ test("allows each role only what it should do", async () => {
     [`PUT /retreats/${retreat.id}`, 401, 403, 200, 200, { ...RETREAT, published: true }],
     [`DELETE /retreats/${any}`, 401, 403, 404, 404],
     ["PUT /settings", 401, 403, 200, 200, WEEKLY],
+    ["GET /messages", 401, 403, 200, 200],
+    [`PATCH /messages/${any}`, 401, 403, 404, 404, { done: true }],
+    [`DELETE /messages/${any}`, 401, 403, 404, 404],
     ["GET /team", 401, 403, 403, 200],
     ["POST /team/invites", 401, 403, 403, 201, { email: "new@example.com", role: "editor" }],
     [`DELETE /team/invites/${any}`, 401, 403, 403, 404],
@@ -209,4 +212,23 @@ test("the super-admin command makes a working link, and only for one super admin
   const { data } = await call("POST", "/auth/invite/accept", { body: { token, name: "Boss", password: PASSWORD } });
   assert.deepEqual([data.user.role, data.user.email], ["super_admin", "boss@example.com"]);
   assert.match((await run("boss@example.com")).stdout, /1 day/);
+});
+
+test("saves a message from anyone, and lets an admin finish and delete it", async () => {
+  await pool.query("truncate messages");
+  const good = { name: " Sara ", email: "Sara@Example.com", phone: "", topic: "bible", team: "", message: "I would like to join" };
+  assert.equal((await call("POST", "/messages", { body: good })).status, 204);
+  for (const bad of [{ name: " " }, { email: "x" }, { topic: "spam" }, { message: "x".repeat(4001) }, { done: true }])
+    assert.equal((await call("POST", "/messages", { body: { ...good, ...bad } })).status, 400, JSON.stringify(bad).slice(0, 30));
+  const list = async () => (await call("GET", "/messages", { as: "admin" })).data;
+  const [saved, ...rest] = await list();
+  assert.deepEqual([saved.name, saved.email, saved.topic, saved.done, rest.length], ["Sara", "sara@example.com", "bible", false, 0]);
+  await call("PATCH", `/messages/${saved.id}`, { as: "admin", body: { done: true } });
+  assert.equal((await list())[0].done, true);
+  assert.equal((await call("DELETE", `/messages/${saved.id}`, { as: "admin" })).status, 204);
+  assert.equal((await list()).length, 0);
+});
+
+test("refuses a weekly program that ends before it starts", async () => {
+  assert.equal((await call("PUT", "/settings", { as: "admin", body: { ...WEEKLY, weekly_end_time: "16:00" } })).status, 400);
 });
